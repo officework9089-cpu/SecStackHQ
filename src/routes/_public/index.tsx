@@ -14,11 +14,14 @@ import { Process } from "@/sections/Process/Process";
 import { Projects } from "@/sections/Projects/Projects";
 import { Services } from "@/sections/Services/Services";
 import { Testimonials } from "@/sections/Testimonials/Testimonials";
-import { WhyUs } from "@/sections/WhyUs/WhyUs";
+import { PricingSection } from "@/sections/pricing/PricingSection";
+// import { WhyUs } from "@/sections/WhyUs/WhyUs";
 
 const title = "SecStackHQ — Web Development, Cybersecurity & Digital Growth";
 const description =
   "SecStackHQ builds fast websites, runs penetration tests, designs brands and grows businesses with SEO and social media. Develop. Secure. Grow.";
+
+const canonicalUrl = "https://www.secstackhq.com/";
 
 export const Route = createFileRoute("/_public/")({
   head: () => ({
@@ -28,12 +31,14 @@ export const Route = createFileRoute("/_public/")({
       { property: "og:title", content: title },
       { property: "og:description", content: description },
       { property: "og:type", content: "website" },
-      { property: "og:url", content: "/" },
+      { property: "og:url", content: canonicalUrl },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:title", content: title },
       { name: "twitter:description", content: description },
     ],
-    links: [{ rel: "canonical", href: "/" }],
+    links: [
+      { rel: "canonical", href: canonicalUrl },
+    ],
   }),
   component: Index,
 });
@@ -59,6 +64,7 @@ function Index() {
           <About />
           <Services />
           <Projects />
+          <PricingSection />
           {/* <WhyUs />
           <Process /> */}
           <Testimonials />
