@@ -1,3 +1,4 @@
+
 import {
   createFileRoute,
   Link,
@@ -15,10 +16,14 @@ import {
   Menu,
   X,
   ExternalLink,
+  ClipboardList,
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/lib/supabase";
+import { Logo } from "@/components/common/Logo";
+import { profile } from "console";
+import { should } from "vitest";
 
 export const Route = createFileRoute("/admin/_protected")({
   beforeLoad: async () => {
@@ -39,6 +44,13 @@ const navItems = [
   { label: "Overview", to: "/admin", icon: LayoutDashboard, exact: true },
   { label: "Projects", to: "/admin/projects", icon: FolderKanban, exact: false },
   { label: "Contacts", to: "/admin/contacts", icon: MessageSquare, exact: false },
+  { label: "Academy Attempts", to: "/admin/academy-attempts", icon: Shield, exact: false },
+  {
+    label: "Academy Questions",
+    to: "/admin/academy-questions",
+    icon: ClipboardList,
+    exact: false,
+  },
   { label: "Settings", to: "/admin/settings", icon: Settings, exact: false },
 ] as const;
 
@@ -48,7 +60,6 @@ function AdminLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
 
-  // Redirect immediately if the session expires or user signs out in another tab
   useEffect(() => {
     const {
       data: { subscription },
@@ -87,7 +98,6 @@ function AdminLayout() {
         />
       )}
 
-      {/* Sidebar */}
       <aside
         className={`fixed inset-y-0 left-0 z-50 flex w-64 flex-col border-r border-border bg-card transition-transform duration-200 lg:static lg:translate-x-0 ${
           sidebarOpen ? "translate-x-0" : "-translate-x-full"
@@ -95,13 +105,10 @@ function AdminLayout() {
       >
         <div className="flex h-16 items-center justify-between border-b border-border px-6">
           <Link to="/admin" className="flex items-center gap-2.5">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#2f6bff] text-white">
-              <Shield className="h-4 w-4" />
-            </div>
-            <span className="font-['Sora'] text-base font-bold tracking-tight">
-              SecStack<span className="text-[#2f6bff]">HQ</span>
-            </span>
+            <Logo />
+
           </Link>
+
           <button
             onClick={() => setSidebarOpen(false)}
             className="rounded-md p-1 text-muted-foreground hover:bg-accent lg:hidden"
@@ -113,6 +120,7 @@ function AdminLayout() {
         <nav className="flex-1 space-y-1 p-4">
           {navItems.map((item) => {
             const Icon = item.icon;
+
             return (
               <Link
                 key={item.to}
@@ -139,6 +147,7 @@ function AdminLayout() {
             <span>View Live Site</span>
             <ExternalLink className="h-3.5 w-3.5" />
           </Link>
+
           <button
             type="button"
             disabled={signingOut}
@@ -151,7 +160,6 @@ function AdminLayout() {
         </div>
       </aside>
 
-      {/* Main Content */}
       <div className="flex flex-1 flex-col">
         <header className="flex h-16 items-center justify-between border-b border-border bg-card/50 px-6 backdrop-blur">
           <button
@@ -160,6 +168,7 @@ function AdminLayout() {
           >
             <Menu className="h-5 w-5" />
           </button>
+
           <div className="ml-auto flex items-center gap-3">
             <span className="text-xs text-muted-foreground">{userEmail}</span>
             <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[#2f6bff]/15 text-xs font-bold text-[#2f6bff]">

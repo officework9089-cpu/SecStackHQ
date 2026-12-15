@@ -12,15 +12,24 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as PublicRouteRouteImport } from './routes/_public/route'
 import { Route as PublicIndexRouteImport } from './routes/_public/index'
 import { Route as PublicAboutRouteImport } from './routes/_public/about'
+import { Route as PublicAcademyRouteImport } from './routes/_public/academy'
 import { Route as PublicContactRouteImport } from './routes/_public/contact'
 import { Route as PublicProjectsRouteImport } from './routes/_public/projects'
 import { Route as PublicServicesRouteImport } from './routes/_public/services'
 import { Route as AdminProtectedRouteRouteImport } from './routes/admin/_protected/route'
 import { Route as AdminLoginRouteImport } from './routes/admin/login'
+import { Route as PublicAcademyDashboardRouteImport } from './routes/_public/academy/dashboard'
+import { Route as PublicAcademyExamsRouteImport } from './routes/_public/academy/exams'
+import { Route as PublicAcademyLoginRouteImport } from './routes/_public/academy/login'
+import { Route as PublicAcademyRegisterRouteImport } from './routes/_public/academy/register'
+import { Route as PublicAcademyResultsRouteImport } from './routes/_public/academy/results'
 import { Route as AdminProtectedIndexRouteImport } from './routes/admin/_protected/index'
+import { Route as AdminProtectedAcademyAttemptsRouteImport } from './routes/admin/_protected/academy-attempts'
+import { Route as AdminProtectedAcademyQuestionsRouteImport } from './routes/admin/_protected/academy-questions'
 import { Route as AdminProtectedContactsRouteImport } from './routes/admin/_protected/contacts'
 import { Route as AdminProtectedProjectsRouteImport } from './routes/admin/_protected/projects'
 import { Route as AdminProtectedSettingsRouteImport } from './routes/admin/_protected/settings'
+import { Route as PublicAcademyExamsExamIdRouteImport } from './routes/_public/academy/exams.$examId'
 
 const PublicRouteRoute = PublicRouteRouteImport.update({
   id: '/_public',
@@ -34,6 +43,11 @@ const PublicIndexRoute = PublicIndexRouteImport.update({
 const PublicAboutRoute = PublicAboutRouteImport.update({
   id: '/about',
   path: '/about',
+  getParentRoute: () => PublicRouteRoute,
+} as any)
+const PublicAcademyRoute = PublicAcademyRouteImport.update({
+  id: '/academy',
+  path: '/academy',
   getParentRoute: () => PublicRouteRoute,
 } as any)
 const PublicContactRoute = PublicContactRouteImport.update({
@@ -61,11 +75,48 @@ const AdminLoginRoute = AdminLoginRouteImport.update({
   path: '/admin/login',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PublicAcademyDashboardRoute = PublicAcademyDashboardRouteImport.update({
+  id: '/dashboard',
+  path: '/dashboard',
+  getParentRoute: () => PublicAcademyRoute,
+} as any)
+const PublicAcademyExamsRoute = PublicAcademyExamsRouteImport.update({
+  id: '/exams',
+  path: '/exams',
+  getParentRoute: () => PublicAcademyRoute,
+} as any)
+const PublicAcademyLoginRoute = PublicAcademyLoginRouteImport.update({
+  id: '/login',
+  path: '/login',
+  getParentRoute: () => PublicAcademyRoute,
+} as any)
+const PublicAcademyRegisterRoute = PublicAcademyRegisterRouteImport.update({
+  id: '/register',
+  path: '/register',
+  getParentRoute: () => PublicAcademyRoute,
+} as any)
+const PublicAcademyResultsRoute = PublicAcademyResultsRouteImport.update({
+  id: '/results',
+  path: '/results',
+  getParentRoute: () => PublicAcademyRoute,
+} as any)
 const AdminProtectedIndexRoute = AdminProtectedIndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => AdminProtectedRouteRoute,
 } as any)
+const AdminProtectedAcademyAttemptsRoute =
+  AdminProtectedAcademyAttemptsRouteImport.update({
+    id: '/academy-attempts',
+    path: '/academy-attempts',
+    getParentRoute: () => AdminProtectedRouteRoute,
+  } as any)
+const AdminProtectedAcademyQuestionsRoute =
+  AdminProtectedAcademyQuestionsRouteImport.update({
+    id: '/academy-questions',
+    path: '/academy-questions',
+    getParentRoute: () => AdminProtectedRouteRoute,
+  } as any)
 const AdminProtectedContactsRoute = AdminProtectedContactsRouteImport.update({
   id: '/contacts',
   path: '/contacts',
@@ -81,46 +132,79 @@ const AdminProtectedSettingsRoute = AdminProtectedSettingsRouteImport.update({
   path: '/settings',
   getParentRoute: () => AdminProtectedRouteRoute,
 } as any)
+const PublicAcademyExamsExamIdRoute =
+  PublicAcademyExamsExamIdRouteImport.update({
+    id: '/$examId',
+    path: '/$examId',
+    getParentRoute: () => PublicAcademyExamsRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof PublicIndexRoute
   '/admin': typeof AdminProtectedRouteRouteWithChildren
   '/about': typeof PublicAboutRoute
+  '/academy': typeof PublicAcademyRouteWithChildren
   '/contact': typeof PublicContactRoute
   '/projects': typeof PublicProjectsRoute
   '/services': typeof PublicServicesRoute
   '/admin/login': typeof AdminLoginRoute
+  '/academy/dashboard': typeof PublicAcademyDashboardRoute
+  '/academy/exams': typeof PublicAcademyExamsRouteWithChildren
+  '/academy/login': typeof PublicAcademyLoginRoute
+  '/academy/register': typeof PublicAcademyRegisterRoute
+  '/academy/results': typeof PublicAcademyResultsRoute
+  '/admin/academy-attempts': typeof AdminProtectedAcademyAttemptsRoute
+  '/admin/academy-questions': typeof AdminProtectedAcademyQuestionsRoute
   '/admin/contacts': typeof AdminProtectedContactsRoute
   '/admin/projects': typeof AdminProtectedProjectsRoute
   '/admin/settings': typeof AdminProtectedSettingsRoute
   '/admin/': typeof AdminProtectedIndexRoute
+  '/academy/exams/$examId': typeof PublicAcademyExamsExamIdRoute
 }
 export interface FileRoutesByTo {
   '/about': typeof PublicAboutRoute
+  '/academy': typeof PublicAcademyRouteWithChildren
   '/contact': typeof PublicContactRoute
   '/projects': typeof PublicProjectsRoute
   '/services': typeof PublicServicesRoute
   '/admin/login': typeof AdminLoginRoute
   '/': typeof PublicIndexRoute
+  '/academy/dashboard': typeof PublicAcademyDashboardRoute
+  '/academy/exams': typeof PublicAcademyExamsRouteWithChildren
+  '/academy/login': typeof PublicAcademyLoginRoute
+  '/academy/register': typeof PublicAcademyRegisterRoute
+  '/academy/results': typeof PublicAcademyResultsRoute
+  '/admin/academy-attempts': typeof AdminProtectedAcademyAttemptsRoute
+  '/admin/academy-questions': typeof AdminProtectedAcademyQuestionsRoute
   '/admin/contacts': typeof AdminProtectedContactsRoute
   '/admin/projects': typeof AdminProtectedProjectsRoute
   '/admin/settings': typeof AdminProtectedSettingsRoute
   '/admin': typeof AdminProtectedIndexRoute
+  '/academy/exams/$examId': typeof PublicAcademyExamsExamIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_public': typeof PublicRouteRouteWithChildren
   '/admin/_protected': typeof AdminProtectedRouteRouteWithChildren
   '/_public/about': typeof PublicAboutRoute
+  '/_public/academy': typeof PublicAcademyRouteWithChildren
   '/_public/contact': typeof PublicContactRoute
   '/_public/projects': typeof PublicProjectsRoute
   '/_public/services': typeof PublicServicesRoute
   '/admin/login': typeof AdminLoginRoute
   '/_public/': typeof PublicIndexRoute
+  '/_public/academy/dashboard': typeof PublicAcademyDashboardRoute
+  '/_public/academy/exams': typeof PublicAcademyExamsRouteWithChildren
+  '/_public/academy/login': typeof PublicAcademyLoginRoute
+  '/_public/academy/register': typeof PublicAcademyRegisterRoute
+  '/_public/academy/results': typeof PublicAcademyResultsRoute
+  '/admin/_protected/academy-attempts': typeof AdminProtectedAcademyAttemptsRoute
+  '/admin/_protected/academy-questions': typeof AdminProtectedAcademyQuestionsRoute
   '/admin/_protected/contacts': typeof AdminProtectedContactsRoute
   '/admin/_protected/projects': typeof AdminProtectedProjectsRoute
   '/admin/_protected/settings': typeof AdminProtectedSettingsRoute
   '/admin/_protected/': typeof AdminProtectedIndexRoute
+  '/_public/academy/exams/$examId': typeof PublicAcademyExamsExamIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -128,40 +212,67 @@ export interface FileRouteTypes {
     | '/'
     | '/admin'
     | '/about'
+    | '/academy'
     | '/contact'
     | '/projects'
     | '/services'
     | '/admin/login'
+    | '/academy/dashboard'
+    | '/academy/exams'
+    | '/academy/login'
+    | '/academy/register'
+    | '/academy/results'
+    | '/admin/academy-attempts'
+    | '/admin/academy-questions'
     | '/admin/contacts'
     | '/admin/projects'
     | '/admin/settings'
     | '/admin/'
+    | '/academy/exams/$examId'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/about'
+    | '/academy'
     | '/contact'
     | '/projects'
     | '/services'
     | '/admin/login'
     | '/'
+    | '/academy/dashboard'
+    | '/academy/exams'
+    | '/academy/login'
+    | '/academy/register'
+    | '/academy/results'
+    | '/admin/academy-attempts'
+    | '/admin/academy-questions'
     | '/admin/contacts'
     | '/admin/projects'
     | '/admin/settings'
     | '/admin'
+    | '/academy/exams/$examId'
   id:
     | '__root__'
     | '/_public'
     | '/admin/_protected'
     | '/_public/about'
+    | '/_public/academy'
     | '/_public/contact'
     | '/_public/projects'
     | '/_public/services'
     | '/admin/login'
     | '/_public/'
+    | '/_public/academy/dashboard'
+    | '/_public/academy/exams'
+    | '/_public/academy/login'
+    | '/_public/academy/register'
+    | '/_public/academy/results'
+    | '/admin/_protected/academy-attempts'
+    | '/admin/_protected/academy-questions'
     | '/admin/_protected/contacts'
     | '/admin/_protected/projects'
     | '/admin/_protected/settings'
     | '/admin/_protected/'
+    | '/_public/academy/exams/$examId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -191,6 +302,13 @@ declare module '@tanstack/react-router' {
       path: '/about'
       fullPath: '/about'
       preLoaderRoute: typeof PublicAboutRouteImport
+      parentRoute: typeof PublicRouteRoute
+    }
+    '/_public/academy': {
+      id: '/_public/academy'
+      path: '/academy'
+      fullPath: '/academy'
+      preLoaderRoute: typeof PublicAcademyRouteImport
       parentRoute: typeof PublicRouteRoute
     }
     '/_public/contact': {
@@ -228,11 +346,60 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminLoginRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_public/academy/dashboard': {
+      id: '/_public/academy/dashboard'
+      path: '/dashboard'
+      fullPath: '/academy/dashboard'
+      preLoaderRoute: typeof PublicAcademyDashboardRouteImport
+      parentRoute: typeof PublicAcademyRoute
+    }
+    '/_public/academy/exams': {
+      id: '/_public/academy/exams'
+      path: '/exams'
+      fullPath: '/academy/exams'
+      preLoaderRoute: typeof PublicAcademyExamsRouteImport
+      parentRoute: typeof PublicAcademyRoute
+    }
+    '/_public/academy/login': {
+      id: '/_public/academy/login'
+      path: '/login'
+      fullPath: '/academy/login'
+      preLoaderRoute: typeof PublicAcademyLoginRouteImport
+      parentRoute: typeof PublicAcademyRoute
+    }
+    '/_public/academy/register': {
+      id: '/_public/academy/register'
+      path: '/register'
+      fullPath: '/academy/register'
+      preLoaderRoute: typeof PublicAcademyRegisterRouteImport
+      parentRoute: typeof PublicAcademyRoute
+    }
+    '/_public/academy/results': {
+      id: '/_public/academy/results'
+      path: '/results'
+      fullPath: '/academy/results'
+      preLoaderRoute: typeof PublicAcademyResultsRouteImport
+      parentRoute: typeof PublicAcademyRoute
+    }
     '/admin/_protected/': {
       id: '/admin/_protected/'
       path: '/'
       fullPath: '/admin/'
       preLoaderRoute: typeof AdminProtectedIndexRouteImport
+      parentRoute: typeof AdminProtectedRouteRoute
+    }
+    '/admin/_protected/academy-attempts': {
+      id: '/admin/_protected/academy-attempts'
+      path: '/academy-attempts'
+      fullPath: '/admin/academy-attempts'
+      preLoaderRoute: typeof AdminProtectedAcademyAttemptsRouteImport
+      parentRoute: typeof AdminProtectedRouteRoute
+    }
+    '/admin/_protected/academy-questions': {
+      id: '/admin/_protected/academy-questions'
+      path: '/academy-questions'
+      fullPath: '/admin/academy-questions'
+      preLoaderRoute: typeof AdminProtectedAcademyQuestionsRouteImport
       parentRoute: typeof AdminProtectedRouteRoute
     }
     '/admin/_protected/contacts': {
@@ -256,11 +423,50 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminProtectedSettingsRouteImport
       parentRoute: typeof AdminProtectedRouteRoute
     }
+    '/_public/academy/exams/$examId': {
+      id: '/_public/academy/exams/$examId'
+      path: '/$examId'
+      fullPath: '/academy/exams/$examId'
+      preLoaderRoute: typeof PublicAcademyExamsExamIdRouteImport
+      parentRoute: typeof PublicAcademyExamsRoute
+    }
   }
 }
 
+interface PublicAcademyExamsRouteChildren {
+  PublicAcademyExamsExamIdRoute: typeof PublicAcademyExamsExamIdRoute
+}
+
+const PublicAcademyExamsRouteChildren: PublicAcademyExamsRouteChildren = {
+  PublicAcademyExamsExamIdRoute: PublicAcademyExamsExamIdRoute,
+}
+
+const PublicAcademyExamsRouteWithChildren =
+  PublicAcademyExamsRoute._addFileChildren(PublicAcademyExamsRouteChildren)
+
+interface PublicAcademyRouteChildren {
+  PublicAcademyDashboardRoute: typeof PublicAcademyDashboardRoute
+  PublicAcademyExamsRoute: typeof PublicAcademyExamsRouteWithChildren
+  PublicAcademyLoginRoute: typeof PublicAcademyLoginRoute
+  PublicAcademyRegisterRoute: typeof PublicAcademyRegisterRoute
+  PublicAcademyResultsRoute: typeof PublicAcademyResultsRoute
+}
+
+const PublicAcademyRouteChildren: PublicAcademyRouteChildren = {
+  PublicAcademyDashboardRoute: PublicAcademyDashboardRoute,
+  PublicAcademyExamsRoute: PublicAcademyExamsRouteWithChildren,
+  PublicAcademyLoginRoute: PublicAcademyLoginRoute,
+  PublicAcademyRegisterRoute: PublicAcademyRegisterRoute,
+  PublicAcademyResultsRoute: PublicAcademyResultsRoute,
+}
+
+const PublicAcademyRouteWithChildren = PublicAcademyRoute._addFileChildren(
+  PublicAcademyRouteChildren,
+)
+
 interface PublicRouteRouteChildren {
   PublicAboutRoute: typeof PublicAboutRoute
+  PublicAcademyRoute: typeof PublicAcademyRouteWithChildren
   PublicContactRoute: typeof PublicContactRoute
   PublicProjectsRoute: typeof PublicProjectsRoute
   PublicServicesRoute: typeof PublicServicesRoute
@@ -269,6 +475,7 @@ interface PublicRouteRouteChildren {
 
 const PublicRouteRouteChildren: PublicRouteRouteChildren = {
   PublicAboutRoute: PublicAboutRoute,
+  PublicAcademyRoute: PublicAcademyRouteWithChildren,
   PublicContactRoute: PublicContactRoute,
   PublicProjectsRoute: PublicProjectsRoute,
   PublicServicesRoute: PublicServicesRoute,
@@ -280,6 +487,8 @@ const PublicRouteRouteWithChildren = PublicRouteRoute._addFileChildren(
 )
 
 interface AdminProtectedRouteRouteChildren {
+  AdminProtectedAcademyAttemptsRoute: typeof AdminProtectedAcademyAttemptsRoute
+  AdminProtectedAcademyQuestionsRoute: typeof AdminProtectedAcademyQuestionsRoute
   AdminProtectedContactsRoute: typeof AdminProtectedContactsRoute
   AdminProtectedProjectsRoute: typeof AdminProtectedProjectsRoute
   AdminProtectedSettingsRoute: typeof AdminProtectedSettingsRoute
@@ -287,6 +496,8 @@ interface AdminProtectedRouteRouteChildren {
 }
 
 const AdminProtectedRouteRouteChildren: AdminProtectedRouteRouteChildren = {
+  AdminProtectedAcademyAttemptsRoute: AdminProtectedAcademyAttemptsRoute,
+  AdminProtectedAcademyQuestionsRoute: AdminProtectedAcademyQuestionsRoute,
   AdminProtectedContactsRoute: AdminProtectedContactsRoute,
   AdminProtectedProjectsRoute: AdminProtectedProjectsRoute,
   AdminProtectedSettingsRoute: AdminProtectedSettingsRoute,

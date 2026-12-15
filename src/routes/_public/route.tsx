@@ -1,4 +1,9 @@
-import { createFileRoute, Outlet } from "@tanstack/react-router";
+
+import {
+  createFileRoute,
+  Outlet,
+  useRouterState,
+} from "@tanstack/react-router";
 import { MotionConfig } from "motion/react";
 import { useState } from "react";
 
@@ -16,6 +21,13 @@ function PublicLayout() {
   const { theme, toggle } = useTheme();
   const [cmdOpen, setCmdOpen] = useState(false);
 
+  const pathname = useRouterState({
+    select: (state) => state.location.pathname,
+  });
+
+  // Hide the main website layout throughout the Academy portal.
+  const isAcademyPortal = pathname.startsWith("/academy/");
+
   return (
     <MotionConfig reducedMotion="user">
       <a
@@ -24,19 +36,30 @@ function PublicLayout() {
       >
         Skip to content
       </a>
-      <ScrollProgress />
-      <Navbar
-        theme={theme}
-        onToggleTheme={toggle}
-        onOpenCommand={() => setCmdOpen(true)}
-      />
-      <CommandMenu open={cmdOpen} onOpenChange={setCmdOpen} />
+
+      {!isAcademyPortal && (
+        <>
+          <ScrollProgress />
+
+          <Navbar
+            theme={theme}
+            onToggleTheme={toggle}
+            onOpenCommand={() => setCmdOpen(true)}
+          />
+
+          <CommandMenu
+            open={cmdOpen}
+            onOpenChange={setCmdOpen}
+          />
+        </>
+      )}
+
       <PageTransition>
         <main id="main" className="overflow-x-clip">
-          {/* Child pages (/, /projects, etc.) render here */}
           <Outlet />
         </main>
-        <Footer />
+
+        {!isAcademyPortal && <Footer />}
       </PageTransition>
     </MotionConfig>
   );
