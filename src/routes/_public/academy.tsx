@@ -5,6 +5,7 @@ import {
   useNavigate,
   useRouterState,
 } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
 import { motion } from "motion/react";
 import {
   ArrowRight,
@@ -22,6 +23,7 @@ import {
   Terminal,
   TrendingUp,
   Users,
+  Loader2,
 } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 
@@ -42,72 +44,34 @@ export const Route = createFileRoute("/_public/academy")({
   component: AcademyPage,
 });
 
-const categories = [
-  {
-    examId: "web-development",
-    title: "Web Development",
-    tag: "Frontend & Fullstack",
-    description: "HTML, CSS, JavaScript, React and modern web technologies.",
-    icon: Code2,
-    accent: "text-blue-500",
-    hoverBorder: "hover:border-blue-500/40",
-  },
-  {
-    examId: "database-management",
-    title: "Database Management",
-    tag: "Data & SQL",
-    description: "SQL, relational modeling, queries and data management.",
-    icon: Database,
-    accent: "text-cyan-500",
-    hoverBorder: "hover:border-cyan-500/40",
-  },
-  {
-    examId: "software-engineering",
-    title: "Software Engineering",
-    tag: "Systems & SDLC",
-    description: "Programming concepts, architecture and development practices.",
-    icon: Terminal,
-    accent: "text-violet-500",
-    hoverBorder: "hover:border-violet-500/40",
-  },
-  {
-    examId: "cybersecurity",
-    title: "Cybersecurity",
-    tag: "Defense & Threat Analysis",
-    description: "Security fundamentals, networking and secure development.",
-    icon: ShieldCheck,
-    accent: "text-emerald-500",
-    hoverBorder: "hover:border-emerald-500/40",
-  },
-  {
-    examId: "python",
-    title: "Python & Data Science",
-    tag: "Analytics & Scripting",
-    description: "Python programming, data analysis and visualization.",
-    icon: BrainCircuit,
-    accent: "text-amber-500",
-    hoverBorder: "hover:border-amber-500/40",
-  },
-  {
-    examId: "artificial-intelligence",
-    title: "Artificial Intelligence",
-    tag: "ML & Intelligent Systems",
-    description: "AI concepts, machine learning and intelligent systems.",
-    icon: BrainCircuit,
-    accent: "text-pink-500",
-    hoverBorder: "hover:border-pink-500/40",
-  },
-  {
-    examId: "web-development",
-    title: "UI/UX Design",
-    tag: "Product & Interfaces",
-    description: "Design principles, user experience and interface design.",
-    icon: Palette,
-    accent: "text-orange-500",
-    hoverBorder: "hover:border-orange-500/40",
-  },
-] as const;
+type AcademyCourse = {
+  id: string;
+  course_id: string;
+  title: string;
+  description: string | null;
+  category: string | null;
+  icon: string | null;
+  duration_minutes: number;
+  total_questions: number;
+  passing_percentage: number;
+  is_active: boolean;
+};
 
+const courseIcons: Record<string, typeof Code2> = {
+  code: Code2,
+  code2: Code2,
+  web: Code2,
+  database: Database,
+  terminal: Terminal,
+  cybersecurity: ShieldCheck,
+  shield: ShieldCheck,
+  python: BrainCircuit,
+  brain: BrainCircuit,
+  ai: BrainCircuit,
+  design: Palette,
+  palette: Palette,
+  book: BookOpen,
+};
 const benefits = [
   {
     title: "Free skills assessments",
@@ -136,6 +100,46 @@ function AcademyPage() {
     select: (state) => state.location.pathname,
   });
   const navigate = useNavigate();
+  const [courses, setCourses] = useState<AcademyCourse[]>([]);
+  const [coursesLoading, setCoursesLoading] = useState(true);
+
+  useEffect(() => {
+    let mounted = true;
+
+    async function loadCourses() {
+      setCoursesLoading(true);
+
+      const { data, error } = await supabase
+        .from("academy_courses")
+        .select(
+          "id, course_id, title, description, category, icon, duration_minutes, total_questions, passing_percentage, is_active"
+        )
+        .eq("is_active", true)
+        .order("title", { ascending: true });
+
+      if (error) {
+        console.error("Academy courses loading error:", error.message);
+
+        if (mounted) {
+          setCourses([]);
+          setCoursesLoading(false);
+        }
+
+        return;
+      }
+
+      if (mounted) {
+        setCourses((data ?? []) as AcademyCourse[]);
+        setCoursesLoading(false);
+      }
+    }
+
+    void loadCourses();
+
+    return () => {
+      mounted = false;
+    };
+  }, []);
 
   async function handleAssessmentAccess(
     target:
@@ -348,59 +352,94 @@ function AcademyPage() {
             structured skills assessments.
           </p>
         </div>
+        <div className="mt-10">
+          {coursesLoading ? (
+            <div className="flex min-h-48 items-center justify-center gap-3 text-sm text-muted-foreground">
+              <Loader2 className="size-5 animate-spin text-primary" />
+              Loading available assessments...
+            </div>
+          ) : courses.length === 0 ? (
+            <div className="rounded-2xl border border-dashed border-border bg-card p-12 text-center">
+              <BookOpen className="mx-auto size-10 text-muted-foreground" />
 
-        <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {categories.map((category, index) => {
-            const Icon = category.icon;
+              <h3 className="mt-4 font-semibold">
+                No assessments available
+              </h3>
 
-            return (
-              <motion.article
-                key={category.title}
-                initial={{ opacity: 0, y: 16 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.35, delay: index * 0.05 }}
-                className={`group flex h-full flex-col justify-between rounded-2xl border border-border/80 bg-card p-6 shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg ${category.hoverBorder}`}
-              >
-                <div>
-                  <div className="flex items-center justify-between gap-3">
-                    <div
-                      className={`grid size-11 place-items-center rounded-xl bg-muted/70 ring-1 ring-border ${category.accent}`}
-                    >
-                      <Icon className="size-5" />
+              <p className="mt-2 text-sm text-muted-foreground">
+                New learning paths will appear here when they become available.
+              </p>
+            </div>
+          ) : (
+            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              {courses.map((course, index) => {
+                const Icon =
+                  courseIcons[course.icon?.toLowerCase() ?? ""] ?? BookOpen;
+
+                return (
+                  <motion.article
+                    key={course.id}
+                    initial={{ opacity: 0, y: 16 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true }}
+                    transition={{ duration: 0.35, delay: index * 0.05 }}
+                    className="group flex h-full flex-col justify-between rounded-2xl border border-border/80 bg-card p-6 shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-lg"
+                  >
+                    <div>
+                      <div className="flex items-center justify-between gap-3">
+                        <div className="grid size-11 place-items-center rounded-xl bg-muted/70 text-primary ring-1 ring-border">
+                          <Icon className="size-5" />
+                        </div>
+
+                        <span className="rounded-full border border-border bg-muted/50 px-2.5 py-0.5 text-[11px] font-medium text-muted-foreground">
+                          {course.category || "Skills Assessment"}
+                        </span>
+                      </div>
+
+                      <h3 className="mt-5 text-lg font-bold tracking-tight">
+                        {course.title}
+                      </h3>
+
+                      <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                        {course.description || "Test your knowledge with this skills assessment."}
+                      </p>
+
+                      <div className="mt-5 flex flex-wrap gap-4 text-xs font-medium text-muted-foreground">
+                        <span className="flex items-center gap-1.5">
+                          <BookOpen className="size-3.5" />
+                          {course.total_questions} Questions
+                        </span>
+
+                        <span className="flex items-center gap-1.5">
+                          <Clock3 className="size-3.5" />
+                          {course.duration_minutes} Minutes
+                        </span>
+
+                        <span className="flex items-center gap-1.5">
+                          <Award className="size-3.5" />
+                          {course.passing_percentage}% Passing
+                        </span>
+                      </div>
                     </div>
-                    <span className="rounded-full border border-border bg-muted/50 px-2.5 py-0.5 text-[11px] font-medium text-muted-foreground">
-                      {category.tag}
-                    </span>
-                  </div>
 
-                  <h3 className="mt-5 text-lg font-bold tracking-tight">
-                    {category.title}
-                  </h3>
-                  <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                    {category.description}
-                  </p>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() =>
-                    void handleAssessmentAccess(
-                      {
-                        to: "/academy/exams/$examId",
-                        params: { examId: category.examId },
-                      },
-                      "/academy/login",
-                    )
-                  }
-                  className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl border border-border bg-background/60 px-4 py-2.5 text-sm font-semibold transition-colors group-hover:border-primary group-hover:bg-primary group-hover:text-primary-foreground"
-                >
-                  Start assessment
-                  <ArrowRight className="size-4" />
-                </button>
-              </motion.article>
-            );
-          })}
+                    <button
+                      type="button"
+                      onClick={() =>
+                        void handleAssessmentAccess({
+                          to: "/academy/exams/$examId",
+                          params: { examId: course.course_id },
+                        })
+                      }
+                      className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl border border-border bg-background/60 px-4 py-2.5 text-sm font-semibold transition-colors group-hover:border-primary group-hover:bg-primary group-hover:text-primary-foreground"
+                    >
+                      Start assessment
+                      <ArrowRight className="size-4" />
+                    </button>
+                  </motion.article>
+                );
+              })}
+            </div>
+          )}
         </div>
       </section>
 
