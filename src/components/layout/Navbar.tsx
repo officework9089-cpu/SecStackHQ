@@ -5,8 +5,9 @@ import {
   useScroll,
 } from "motion/react";
 import {
-  Command,
+  ArrowUpRight,
   ComputerIcon,
+  GraduationCap,
   Moon,
   Sun,
 } from "lucide-react";
@@ -16,8 +17,7 @@ import {
   type ThemeSelection,
 } from "@animate-ui/react/primitives/effects/theme-toggler";
 import { useState } from "react";
-import { useLocation, useNavigate } from "@tanstack/react-router";
-
+import { Link, useLocation, useNavigate } from "@tanstack/react-router";
 import { Logo } from "@/components/common/Logo";
 import { MagneticButton } from "@/components/motion";
 import { Button } from "@/components/ui/button";
@@ -132,15 +132,15 @@ export function Navbar({
           {/* Actions */}
           <div className="flex shrink-0 items-center justify-end gap-2">
             {/* Desktop Command Button */}
-            <button
-              type="button"
-              onClick={onOpenCommand}
-              className="hidden items-center gap-1.5 rounded-full px-3 py-2 text-xs font-semibold text-muted-foreground transition-colors hover:bg-accent hover:text-foreground md:flex cursor-pointer"
-              aria-label="Open quick navigation"
+            <Link
+              to="/academy"
+              className="hidden items-center gap-2 rounded-full border border-primary/20 bg-primary/5 px-3.5 py-2 text-xs font-semibold text-primary transition-all hover:border-primary/40 hover:bg-primary/10 hover:text-primary md:flex"
+              aria-label="Visit SecStackHQ Academy"
             >
-              <Command className="size-3.5" />
-              K
-            </button>
+              <GraduationCap className="size-4" />
+              Academy
+              <ArrowUpRight className="size-3.5 opacity-70" />
+            </Link>
 
             {/* Theme Toggle */}
             <ThemeToggler

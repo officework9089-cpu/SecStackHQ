@@ -15,6 +15,7 @@ import { Route as PublicAboutRouteImport } from './routes/_public/about'
 import { Route as PublicAcademyRouteImport } from './routes/_public/academy'
 import { Route as PublicContactRouteImport } from './routes/_public/contact'
 import { Route as PublicProjectsRouteImport } from './routes/_public/projects'
+import { Route as PublicResultsRouteImport } from './routes/_public/results'
 import { Route as PublicServicesRouteImport } from './routes/_public/services'
 import { Route as AdminProtectedRouteRouteImport } from './routes/admin/_protected/route'
 import { Route as AdminLoginRouteImport } from './routes/admin/login'
@@ -58,6 +59,11 @@ const PublicContactRoute = PublicContactRouteImport.update({
 const PublicProjectsRoute = PublicProjectsRouteImport.update({
   id: '/projects',
   path: '/projects',
+  getParentRoute: () => PublicRouteRoute,
+} as any)
+const PublicResultsRoute = PublicResultsRouteImport.update({
+  id: '/results',
+  path: '/results',
   getParentRoute: () => PublicRouteRoute,
 } as any)
 const PublicServicesRoute = PublicServicesRouteImport.update({
@@ -146,6 +152,7 @@ export interface FileRoutesByFullPath {
   '/academy': typeof PublicAcademyRouteWithChildren
   '/contact': typeof PublicContactRoute
   '/projects': typeof PublicProjectsRoute
+  '/results': typeof PublicResultsRoute
   '/services': typeof PublicServicesRoute
   '/admin/login': typeof AdminLoginRoute
   '/academy/dashboard': typeof PublicAcademyDashboardRoute
@@ -166,6 +173,7 @@ export interface FileRoutesByTo {
   '/academy': typeof PublicAcademyRouteWithChildren
   '/contact': typeof PublicContactRoute
   '/projects': typeof PublicProjectsRoute
+  '/results': typeof PublicResultsRoute
   '/services': typeof PublicServicesRoute
   '/admin/login': typeof AdminLoginRoute
   '/': typeof PublicIndexRoute
@@ -190,6 +198,7 @@ export interface FileRoutesById {
   '/_public/academy': typeof PublicAcademyRouteWithChildren
   '/_public/contact': typeof PublicContactRoute
   '/_public/projects': typeof PublicProjectsRoute
+  '/_public/results': typeof PublicResultsRoute
   '/_public/services': typeof PublicServicesRoute
   '/admin/login': typeof AdminLoginRoute
   '/_public/': typeof PublicIndexRoute
@@ -215,6 +224,7 @@ export interface FileRouteTypes {
     | '/academy'
     | '/contact'
     | '/projects'
+    | '/results'
     | '/services'
     | '/admin/login'
     | '/academy/dashboard'
@@ -235,6 +245,7 @@ export interface FileRouteTypes {
     | '/academy'
     | '/contact'
     | '/projects'
+    | '/results'
     | '/services'
     | '/admin/login'
     | '/'
@@ -258,6 +269,7 @@ export interface FileRouteTypes {
     | '/_public/academy'
     | '/_public/contact'
     | '/_public/projects'
+    | '/_public/results'
     | '/_public/services'
     | '/admin/login'
     | '/_public/'
@@ -323,6 +335,13 @@ declare module '@tanstack/react-router' {
       path: '/projects'
       fullPath: '/projects'
       preLoaderRoute: typeof PublicProjectsRouteImport
+      parentRoute: typeof PublicRouteRoute
+    }
+    '/_public/results': {
+      id: '/_public/results'
+      path: '/results'
+      fullPath: '/results'
+      preLoaderRoute: typeof PublicResultsRouteImport
       parentRoute: typeof PublicRouteRoute
     }
     '/_public/services': {
@@ -469,6 +488,7 @@ interface PublicRouteRouteChildren {
   PublicAcademyRoute: typeof PublicAcademyRouteWithChildren
   PublicContactRoute: typeof PublicContactRoute
   PublicProjectsRoute: typeof PublicProjectsRoute
+  PublicResultsRoute: typeof PublicResultsRoute
   PublicServicesRoute: typeof PublicServicesRoute
   PublicIndexRoute: typeof PublicIndexRoute
 }
@@ -478,6 +498,7 @@ const PublicRouteRouteChildren: PublicRouteRouteChildren = {
   PublicAcademyRoute: PublicAcademyRouteWithChildren,
   PublicContactRoute: PublicContactRoute,
   PublicProjectsRoute: PublicProjectsRoute,
+  PublicResultsRoute: PublicResultsRoute,
   PublicServicesRoute: PublicServicesRoute,
   PublicIndexRoute: PublicIndexRoute,
 }

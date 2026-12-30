@@ -96,8 +96,8 @@ function ResultsAndCertificatesPage() {
       if (studentError || resultError) {
         setError(
           studentError?.message ||
-            resultError?.message ||
-            "Unable to load your academic records.",
+          resultError?.message ||
+          "Unable to load your academic records.",
         );
         setLoading(false);
         return;
@@ -134,11 +134,11 @@ function ResultsAndCertificatesPage() {
 
   const averageScore = results.length
     ? Math.round(
-        results.reduce(
-          (sum, result) => sum + Number(result.score_percentage),
-          0,
-        ) / results.length,
-      )
+      results.reduce(
+        (sum, result) => sum + Number(result.score_percentage),
+        0,
+      ) / results.length,
+    )
     : 0;
 
   function formatDate(date: string) {
@@ -306,12 +306,12 @@ function ResultsAndCertificatesPage() {
             <span>Student Dashboard</span>
           </Link>
 
-          
-            <Link
+
+          <Link
             to="/academy"
             className="inline-flex items-center gap-2 text-xs font-semibold text-foreground/80 transition hover:text-primary sm:text-sm"
           >
-              <Logo/>
+            <Logo />
             <span className="hidden xs:inline sm:inline font-display truncate text-sm font-bold sm:text-xl"> Academy</span>
           </Link>
         </div>
@@ -450,9 +450,8 @@ function ResultsAndCertificatesPage() {
                     return (
                       <div
                         key={result.id}
-                        className={`p-4 transition ${
-                          isSelected ? "bg-primary/5" : ""
-                        }`}
+                        className={`p-4 transition ${isSelected ? "bg-primary/5" : ""
+                          }`}
                       >
                         <div className="flex items-start justify-between gap-3">
                           <h3 className="text-sm font-bold leading-snug">
@@ -524,11 +523,10 @@ function ResultsAndCertificatesPage() {
                         return (
                           <tr
                             key={result.id}
-                            className={`transition-colors ${
-                              isSelected
-                                ? "bg-primary/5"
-                                : "hover:bg-muted/30"
-                            }`}
+                            className={`transition-colors ${isSelected
+                              ? "bg-primary/5"
+                              : "hover:bg-muted/30"
+                              }`}
                           >
                             <td className="px-5 py-4 font-semibold">
                               {result.exam_title}
@@ -569,11 +567,10 @@ function ResultsAndCertificatesPage() {
                                 <button
                                   type="button"
                                   onClick={() => handleSelectCertificate(result)}
-                                  className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
-                                    isSelected
-                                      ? "bg-primary text-primary-foreground"
-                                      : "border border-border bg-background text-foreground hover:border-primary hover:text-primary"
-                                  }`}
+                                  className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${isSelected
+                                    ? "bg-primary text-primary-foreground"
+                                    : "border border-border bg-background text-foreground hover:border-primary hover:text-primary"
+                                    }`}
                                 >
                                   <Eye size={13} />
                                   {isSelected ? "Selected" : "View"}
@@ -633,11 +630,10 @@ function ResultsAndCertificatesPage() {
                     key={passed.id}
                     type="button"
                     onClick={() => setSelectedCertificate(passed)}
-                    className={`inline-flex items-center gap-2 rounded-xl border px-3.5 py-2 text-xs font-semibold transition ${
-                      active
-                        ? "border-primary bg-primary/10 text-primary"
-                        : "border-border bg-card text-muted-foreground hover:border-primary/40 hover:text-foreground"
-                    }`}
+                    className={`inline-flex items-center gap-2 rounded-xl border px-3.5 py-2 text-xs font-semibold transition ${active
+                      ? "border-primary bg-primary/10 text-primary"
+                      : "border-border bg-card text-muted-foreground hover:border-primary/40 hover:text-foreground"
+                      }`}
                   >
                     <Award size={14} />
                     {passed.exam_title}
