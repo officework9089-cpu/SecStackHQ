@@ -697,7 +697,8 @@ function StudentDashboard() {
                 <motion.div
                   initial={{ opacity: 0, y: 8, scale: 0.97 }}
                   animate={{ opacity: 1, y: 0, scale: 1 }}
-                  className="absolute right-0 z-50 mt-2 w-[min(17rem,calc(100vw-2rem))] overflow-hidden rounded-2xl border border-border bg-card p-1.5 text-foreground shadow-2xl"
+                  className="absolute right-0 z-50 mt-2 w-[min(17rem,calc(100vw-2rem))] overflow-hidden rounded-2xl border border-border bg-backgr
+                  ound p-1.5 text-foreground shadow-2xl"
                   role="menu"
                 >
                   <div className="border-b border-border px-3 py-3">
