@@ -151,18 +151,18 @@ function getCourseTheme(
   const normalizedCategory = category.trim().toLowerCase();
 
   if (normalizedCategory.includes("security")) {
-    return iconVisualThemes.shield!;
+    return iconVisualThemes["shield"]!;
   }
 
   if (normalizedCategory.includes("data")) {
-    return iconVisualThemes.database!;
+    return iconVisualThemes["database"]!;
   }
 
   if (
     normalizedCategory.includes("dev") ||
     normalizedCategory.includes("web")
   ) {
-    return iconVisualThemes.code!;
+    return iconVisualThemes["code"]!;
   }
 
   if (
@@ -170,7 +170,7 @@ function getCourseTheme(
     normalizedCategory.includes("intelligence") ||
     normalizedCategory.includes("ai")
   ) {
-    return iconVisualThemes.brain!;
+    return iconVisualThemes["brain"]!;
   }
 
   return iconVisualThemes["book-open"]!;
@@ -193,14 +193,7 @@ const quickLinks = [
     color: "text-violet-500",
     bg: "bg-violet-500/10",
   },
-  {
-    to: "/academy/certificates" as const,
-    title: "Certificates",
-    description: "Access your verified credentials",
-    icon: Award,
-    color: "text-amber-500",
-    bg: "bg-amber-500/10",
-  },
+
 ] as const;
 
 function StudentDashboard() {
@@ -231,10 +224,10 @@ function StudentDashboard() {
   const animation = shouldReduceMotion
     ? {}
     : {
-        initial: { opacity: 0, y: 16 },
-        whileInView: { opacity: 1, y: 0 },
-        viewport: { once: true, amount: 0.08 },
-      };
+      initial: { opacity: 0, y: 16 },
+      whileInView: { opacity: 1, y: 0 },
+      viewport: { once: true, amount: 0.08 },
+    };
 
   // Close account menu when clicking outside.
   useEffect(() => {
@@ -420,7 +413,7 @@ function StudentDashboard() {
               "Timed technical assessment covering core concepts and practical application.",
             questions:
               typeof actualQuestionCount === "number" &&
-              actualQuestionCount > 0
+                actualQuestionCount > 0
                 ? actualQuestionCount
                 : course.total_questions,
             duration: course.duration_minutes,
@@ -449,6 +442,7 @@ function StudentDashboard() {
   useEffect(() => {
     if (!student?.id) return;
 
+    const studentId = student.id;
     let active = true;
 
     async function loadAttempts() {
@@ -468,7 +462,7 @@ function StudentDashboard() {
           time_taken_seconds,
           submitted_at
         `)
-        .eq("student_id", student.id)
+        .eq("student_id", studentId)
         .order("submitted_at", { ascending: false });
 
       if (!active) return;
@@ -507,12 +501,12 @@ function StudentDashboard() {
   // Performance calculations.
   const averageScore = attempts.length
     ? Math.round(
-        attempts.reduce(
-          (total, attempt) =>
-            total + Number(attempt.score_percentage),
-          0,
-        ) / attempts.length,
-      )
+      attempts.reduce(
+        (total, attempt) =>
+          total + Number(attempt.score_percentage),
+        0,
+      ) / attempts.length,
+    )
     : 0;
 
   const passedExams = attempts.filter(
@@ -523,8 +517,8 @@ function StudentDashboard() {
     selectedCourseId === "all"
       ? null
       : courses.find(
-          (course) => course.id === selectedCourseId,
-        ) ?? null;
+        (course) => course.id === selectedCourseId,
+      ) ?? null;
 
   const filteredCourses = selectedCourse
     ? [selectedCourse]
@@ -694,9 +688,8 @@ function StudentDashboard() {
 
                 <ChevronDown
                   size={14}
-                  className={`hidden text-muted-foreground transition-transform sm:block ${
-                    menuOpen ? "rotate-180" : ""
-                  }`}
+                  className={`hidden text-muted-foreground transition-transform sm:block ${menuOpen ? "rotate-180" : ""
+                    }`}
                 />
               </button>
 
@@ -786,11 +779,7 @@ function StudentDashboard() {
                   to: "/academy/results" as const,
                   icon: Target,
                 },
-                {
-                  label: "Certificates",
-                  to: "/academy/certificates" as const,
-                  icon: Award,
-                },
+
               ].map((item) => {
                 const Icon = item.icon;
 
@@ -1027,11 +1016,10 @@ function StudentDashboard() {
                       </div>
 
                       <span
-                        className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-[10px] font-bold sm:text-xs ${
-                          attempt.passed
+                        className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-[10px] font-bold sm:text-xs ${attempt.passed
                             ? "border-emerald-500/20 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
                             : "border-red-500/20 bg-red-500/10 text-red-600 dark:text-red-400"
-                        }`}
+                          }`}
                       >
                         {attempt.passed ? (
                           <CheckCircle2 size={12} />
@@ -1177,9 +1165,8 @@ function StudentDashboard() {
 
                   <ChevronDown
                     size={14}
-                    className={`shrink-0 text-muted-foreground transition-transform duration-200 ${
-                      courseDropdownOpen ? "rotate-180" : ""
-                    }`}
+                    className={`shrink-0 text-muted-foreground transition-transform duration-200 ${courseDropdownOpen ? "rotate-180" : ""
+                      }`}
                   />
                 </button>
 
@@ -1198,11 +1185,10 @@ function StudentDashboard() {
                         setSelectedCourseId("all");
                         setCourseDropdownOpen(false);
                       }}
-                      className={`flex w-full items-center justify-between gap-2 rounded-xl px-3 py-3 text-left text-xs transition ${
-                        selectedCourseId === "all"
+                      className={`flex w-full items-center justify-between gap-2 rounded-xl px-3 py-3 text-left text-xs transition ${selectedCourseId === "all"
                           ? "bg-primary/10 font-bold text-primary"
                           : "text-foreground/90 hover:bg-muted"
-                      }`}
+                        }`}
                     >
                       All Courses ({courses.length})
 
@@ -1229,11 +1215,10 @@ function StudentDashboard() {
                               setSelectedCourseId(course.id);
                               setCourseDropdownOpen(false);
                             }}
-                            className={`flex w-full items-center justify-between gap-2 rounded-xl px-3 py-3 text-left text-xs transition ${
-                              isSelected
+                            className={`flex w-full items-center justify-between gap-2 rounded-xl px-3 py-3 text-left text-xs transition ${isSelected
                                 ? "bg-primary/10 font-bold text-primary"
                                 : "text-foreground/90 hover:bg-muted"
-                            }`}
+                              }`}
                           >
                             <span className="flex min-w-0 items-center gap-2.5">
                               <CourseIcon
