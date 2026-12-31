@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import bgimg from "@/assets/result.jpeg";
+import darkBg from "@/assets/result_dark.jpeg";
 import { scrollToSection } from "@/hooks/use-active-section";
 
 export const Route = createFileRoute("/_public/results")({
@@ -136,7 +137,7 @@ function PodiumCard({
       initial={{ opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.35, delay: rank * 0.06 }}
-      className={`relative flex flex-col items-center rounded-2xl border p-5 text-center shadow-lg transition-transform hover:-translate-y-1 sm:p-6 ${styles.ring} ${isCenter ? "md:-mt-4 md:pb-8" : ""
+      className={`relative flex flex-col items-center rounded-2xl border p-4 text-center shadow-lg transition-transform hover:-translate-y-1 sm:p-6 ${styles.ring} ${isCenter ? "md:-mt-4 md:pb-8" : ""
         }`}
     >
       <div
@@ -151,7 +152,7 @@ function PodiumCard({
         {getRankLabel(rank)}
       </span>
 
-      <h3 className="line-clamp-1 font-['Sora'] text-base font-bold sm:text-lg">
+      <h3 className="line-clamp-1 max-w-full font-['Sora'] text-base font-bold sm:text-lg">
         {student.student_name}
       </h3>
 
@@ -161,10 +162,10 @@ function PodiumCard({
       </p>
 
       <div className="mt-4 w-full rounded-xl border border-border/60 bg-background/60 px-3 py-2.5">
-        <p className="font-['Sora'] text-2xl font-extrabold tabular-nums text-foreground">
+        <p className="font-['Sora'] text-xl font-extrabold tabular-nums text-foreground sm:text-2xl">
           {Number(student.score_percentage).toFixed(2)}%
         </p>
-        <div className="mt-1.5 flex items-center justify-center gap-3 text-[11px] font-medium text-muted-foreground">
+        <div className="mt-1.5 flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 text-[11px] font-medium text-muted-foreground">
           <span>
             {student.correct_answers}/{student.total_questions} correct
           </span>
@@ -182,12 +183,21 @@ function PodiumCard({
 function LeaderboardTable({ students }: { students: LeaderboardEntry[] }) {
   return (
     <div className="overflow-hidden rounded-2xl border border-border/80 bg-card shadow-sm">
-      <div className="hidden grid-cols-[80px_minmax(0,1fr)_160px_130px_130px] gap-4 border-b border-border/70 bg-muted/40 px-6 py-3.5 text-[11px] font-bold uppercase tracking-wider text-muted-foreground sm:grid">
+      {/* Desktop Header */}
+      <div className="hidden grid-cols-[80px_minmax(0,1fr)_160px_130px_130px] gap-4 border-b border-border/70 bg-muted/40 px-6 py-3.5 text-[11px] font-bold uppercase tracking-wider text-muted-foreground md:grid">
         <span>Rank</span>
         <span>Student</span>
         <span>Score</span>
         <span>Duration</span>
         <span className="text-right">Status</span>
+      </div>
+
+      {/* Tablet Header */}
+      <div className="hidden grid-cols-[64px_minmax(0,1fr)_140px_110px] gap-3 border-b border-border/70 bg-muted/40 px-5 py-3 text-[11px] font-bold uppercase tracking-wider text-muted-foreground sm:grid md:hidden">
+        <span>Rank</span>
+        <span>Student</span>
+        <span>Score</span>
+        <span className="text-right">Duration</span>
       </div>
 
       <div className="divide-y divide-border/60">
@@ -198,18 +208,19 @@ function LeaderboardTable({ students }: { students: LeaderboardEntry[] }) {
           return (
             <div
               key={`${student.course_id}-${rank}`}
-              className={`group grid grid-cols-[44px_minmax(0,1fr)_auto] items-center gap-3 px-4 py-4 transition-colors hover:bg-muted/35 sm:grid-cols-[80px_minmax(0,1fr)_160px_130px_130px] sm:gap-4 sm:px-6 ${rank === 1 ? "bg-amber-500/4" : ""
+              className={`group grid grid-cols-[36px_minmax(0,1fr)_auto] items-center gap-3 px-3.5 py-3.5 transition-colors hover:bg-muted/35 sm:grid-cols-[64px_minmax(0,1fr)_140px_110px] sm:px-5 sm:py-4 md:grid-cols-[80px_minmax(0,1fr)_160px_130px_130px] md:gap-4 md:px-6 ${rank === 1 ? "bg-amber-500/4" : ""
                 }`}
             >
+              {/* Rank */}
               <div className="flex items-center gap-2">
                 {rank === 1 ? (
-                  <Crown className="size-5 text-amber-500" />
+                  <Crown className="size-5 shrink-0 text-amber-500" />
                 ) : rank === 2 ? (
-                  <Medal className="size-5 text-slate-400" />
+                  <Medal className="size-5 shrink-0 text-slate-400" />
                 ) : rank === 3 ? (
-                  <Medal className="size-5 text-orange-500" />
+                  <Medal className="size-5 shrink-0 text-orange-500" />
                 ) : (
-                  <span className="grid size-6 place-items-center rounded-md bg-muted text-xs font-bold text-muted-foreground">
+                  <span className="grid size-6 shrink-0 place-items-center rounded-md bg-muted text-xs font-bold text-muted-foreground">
                     {rank}
                   </span>
                 )}
@@ -218,14 +229,15 @@ function LeaderboardTable({ students }: { students: LeaderboardEntry[] }) {
                 </span>
               </div>
 
-              <div className="flex min-w-0 items-center gap-3">
+              {/* Student */}
+              <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
                 <div
-                  className={`grid size-10 shrink-0 place-items-center rounded-xl text-xs font-extrabold transition-transform group-hover:scale-105 ${rank === 1
-                    ? "bg-amber-500/15 text-amber-600"
+                  className={`grid size-9 shrink-0 place-items-center rounded-xl text-[11px] font-extrabold transition-transform group-hover:scale-105 sm:size-10 sm:text-xs ${rank === 1
+                    ? "bg-amber-500/15 text-amber-600 dark:text-amber-400"
                     : rank === 2
-                      ? "bg-slate-400/15 text-slate-600"
+                      ? "bg-slate-400/15 text-slate-600 dark:text-slate-300"
                       : rank === 3
-                        ? "bg-orange-500/15 text-orange-600"
+                        ? "bg-orange-500/15 text-orange-600 dark:text-orange-400"
                         : "bg-primary/10 text-primary"
                     }`}
                 >
@@ -236,23 +248,26 @@ function LeaderboardTable({ students }: { students: LeaderboardEntry[] }) {
                   <p className="truncate text-sm font-bold text-foreground">
                     {student.student_name}
                   </p>
-                  <p className="flex items-center gap-1.5 text-xs text-muted-foreground sm:hidden">
-                    <Clock3 className="size-3" />
-                    {formatDuration(student.time_taken_seconds)}
+                  <p className="flex items-center gap-1.5 text-[11px] text-muted-foreground sm:hidden">
+                    <Clock3 className="size-3 shrink-0" />
+                    <span className="tabular-nums">
+                      {formatDuration(student.time_taken_seconds)}
+                    </span>
                   </p>
                 </div>
               </div>
 
+              {/* Score */}
               <div className="text-right sm:text-left">
-                <div className="flex items-baseline justify-end gap-1.5 sm:justify-start">
+                <div className="flex flex-col items-end sm:flex-row sm:items-baseline sm:justify-start sm:gap-1.5">
                   <span className="text-sm font-extrabold tabular-nums">
                     {Number(student.score_percentage).toFixed(2)}%
                   </span>
-                  <span className="text-[11px] text-muted-foreground">
+                  <span className="text-[11px] text-muted-foreground tabular-nums">
                     ({student.correct_answers}/{student.total_questions})
                   </span>
                 </div>
-                <div className="mt-1.5 hidden h-1.5 w-28 overflow-hidden rounded-full bg-muted sm:block">
+                <div className="mt-1.5 hidden h-1.5 w-24 overflow-hidden rounded-full bg-muted sm:block md:w-28">
                   <div
                     className={`h-full rounded-full ${rank === 1
                       ? "bg-amber-500"
@@ -267,21 +282,23 @@ function LeaderboardTable({ students }: { students: LeaderboardEntry[] }) {
                 </div>
               </div>
 
-              <div className="hidden text-sm font-medium text-muted-foreground sm:block">
+              {/* Duration */}
+              <div className="hidden text-right text-sm font-medium text-muted-foreground sm:block md:text-left">
                 <span className="inline-flex items-center gap-1.5 tabular-nums">
                   <Clock3 className="size-3.5 opacity-70" />
                   {formatDuration(student.time_taken_seconds)}
                 </span>
               </div>
 
-              <div className="hidden justify-end sm:flex">
+              {/* Status */}
+              <div className="hidden justify-end md:flex">
                 {isTopThree ? (
                   <span
                     className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold ${rank === 1
-                      ? "bg-amber-500/15 text-amber-600"
+                      ? "bg-amber-500/15 text-amber-600 dark:text-amber-400"
                       : rank === 2
-                        ? "bg-slate-400/15 text-slate-600"
-                        : "bg-orange-500/15 text-orange-600"
+                        ? "bg-slate-400/15 text-slate-600 dark:text-slate-300"
+                        : "bg-orange-500/15 text-orange-600 dark:text-orange-400"
                       }`}
                   >
                     <Award className="size-3.5" />
@@ -310,14 +327,35 @@ function AcademyResultsPage() {
   const [selectedCourseId, setSelectedCourseId] = useState<string>("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-    const reduceMotion = useReducedMotion();
-  
+  const reduceMotion = useReducedMotion();
+  const [resolvedTheme, setResolvedTheme] = useState<"light" | "dark">(
+    () => document.documentElement.classList.contains("dark") ? "dark" : "light",
+  );
+
+  useEffect(() => {
+    const updateTheme = () => {
+      setResolvedTheme(
+        document.documentElement.classList.contains("dark") ? "dark" : "light",
+      );
+    };
+
+    updateTheme();
+
+    const observer = new MutationObserver(updateTheme);
+
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["class"],
+    });
+
+    return () => observer.disconnect();
+  }, []);
+
+  const heroBackground = resolvedTheme === "dark" ? darkBg : bgimg;
 
   async function loadLeaderboard() {
     setLoading(true);
     setError("");
-
-    
 
     try {
       // 1. Fetch all active Academy courses
@@ -458,51 +496,71 @@ function AcademyResultsPage() {
   );
 
   return (
-    <main className="min-h-screen overflow-hidden bg-background text-foreground">
+    <main className="min-h-screen overflow-x-clip bg-background text-foreground">
       {/* Hero */}
-      <section className="relative overflow-hidden border-b border-border/70 min-h-screen ">
-        {/* <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top,hsl(var(--primary)/0.12),transparent_60%)]" /> */}
-        {/* <div className="pointer-events-none absolute -top-40 left-1/2 size-130 -translate-x-1/2 rounded-full bg-primary/10 blur-[130px]" /> */}
-        {/* <div className="pointer-events-none absolute -bottom-40 left-1/2 size-130 -translate-x-1/2 rounded-full bg-primary/10 blur-[130px]" > */}
-        <img 
-          src={bgimg}
-          alt="Academy Results Hero"
-          className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 "
+      <section className="relative flex  items-center justify-center overflow-hidden border-b border-border/70 sm:min-h-screen">
+        <AnimatePresence initial={false}>
+          <motion.img
+            key={heroBackground}
+            src={heroBackground}
+            alt=""
+            aria-hidden="true"
+            initial={reduceMotion ? false : { opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: reduceMotion ? 0 : 0.45 }}
+            className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center"
+          />
+        </AnimatePresence>
+
+        {/* Theme-aware readability overlays */}
+        <div
+          className={`pointer-events-none absolute inset-0 transition-colors duration-500 ${resolvedTheme === "dark"
+            ? "bg-[#050816]/55"
+            : "bg-white/35"
+            }`}
         />
-        {/* </div> */}
 
+        {/* <div
+          className={`pointer-events-none absolute inset-0 ${resolvedTheme === "dark"
+            ? "bg-gradient-to-b from-[#050816]/65 via-[#050816]/35 to-background"
+            : "bg-gradient-to-b from-white/65 via-white/30 to-background"
+            }`}
+        /> */}
+        {/* Readability scrim */}
+        {/* <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-background/80 via-background/65 to-background" /> */}
 
-        <div className="relative mx-auto max-w-6xl px-4 pb-12 pt-24 sm:px-6 sm:pb-16 sm:pt-32 lg:px-8">
+        <div className="relative mx-auto w-full max-w-6xl px-4 pb-20 pt-24 sm:px-6 sm:pb-24 sm:pt-32 lg:px-8">
           <motion.div
-            initial={{ opacity: 0, y: 18 }}
+            initial={reduceMotion ? false : { opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5 }}
             className="mx-auto max-w-3xl text-center"
           >
-            <div className="mx-auto grid size-14 place-items-center rounded-2xl border border-primary/25 bg-primary/10 text-primary shadow-lg shadow-primary/10">
-              <Trophy className="size-7" />
+            <div className="mx-auto grid size-12 place-items-center rounded-2xl border border-primary/25 bg-primary/10 text-primary shadow-lg shadow-primary/10 sm:size-14">
+              <Trophy className="size-6 sm:size-7" />
             </div>
 
-            <span className="mt-5 inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/5 px-3.5 py-1 text-[11px] font-bold uppercase tracking-[0.16em] text-primary">
+            <span className="mt-4 inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/5 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.16em] text-primary sm:mt-5 sm:px-3.5 sm:text-[11px]">
               <Sparkles className="size-3.5" />
               SecStackHQ Academy
             </span>
 
-            <h1 className="mt-5 font-['Sora'] text-4xl font-extrabold tracking-tight sm:text-5xl lg:text-6xl">
+            <h1 className="mt-4 font-['Sora'] text-3xl font-extrabold tracking-tight sm:mt-5 sm:text-5xl lg:text-6xl">
               Hall of{" "}
               <span className="bg-linear-to-r from-primary to-primary/60 bg-clip-text text-transparent">
                 Achievers.
               </span>
             </h1>
 
-            <p className="mx-auto mt-4 max-w-xl text-sm leading-relaxed text-muted-foreground sm:text-base">
+            <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-muted-foreground sm:mt-4 sm:text-base">
               Celebrating the students who put their technical knowledge to the
               test. Select a track below to view its top 10 performers.
             </p>
 
             {/* Compact Stats & Refresh */}
-            <div className="mt-8 inline-flex flex-wrap items-center justify-center gap-2 rounded-2xl border border-border/80 bg-card/80 p-1.5 shadow-sm backdrop-blur-sm">
-              <div className="flex items-center gap-2 rounded-xl px-4 py-2 text-sm">
+            <div className="mt-7 inline-flex w-full max-w-md flex-wrap items-center justify-center gap-1.5 rounded-2xl border border-border/80 bg-card/85 p-1.5 shadow-sm backdrop-blur-sm sm:mt-8 sm:w-auto sm:max-w-none sm:gap-2">
+              <div className="flex items-center gap-2 rounded-xl px-3 py-2 text-xs sm:px-4 sm:text-sm">
                 <BookOpen className="size-4 text-primary" />
                 <span className="font-bold tabular-nums">
                   {leaderboards.length}
@@ -512,7 +570,7 @@ function AcademyResultsPage() {
 
               <div className="hidden h-5 w-px bg-border sm:block" />
 
-              <div className="flex items-center gap-2 rounded-xl px-4 py-2 text-sm">
+              <div className="flex items-center gap-2 rounded-xl px-3 py-2 text-xs sm:px-4 sm:text-sm">
                 <Users className="size-4 text-primary" />
                 <span className="font-bold tabular-nums">{totalStudents}</span>
                 <span className="text-muted-foreground">Ranked</span>
@@ -524,7 +582,7 @@ function AcademyResultsPage() {
                 type="button"
                 onClick={() => void loadLeaderboard()}
                 disabled={loading}
-                className="inline-flex items-center gap-2 rounded-xl bg-muted/60 px-4 py-2 text-sm font-semibold transition hover:bg-primary/10 hover:text-primary disabled:opacity-50"
+                className="inline-flex items-center gap-2 rounded-xl bg-muted/70 px-3.5 py-2 text-xs font-semibold transition hover:bg-primary/10 hover:text-primary disabled:opacity-50 sm:px-4 sm:text-sm"
               >
                 <RefreshCw
                   className={`size-3.5 ${loading ? "animate-spin" : ""}`}
@@ -533,34 +591,37 @@ function AcademyResultsPage() {
               </button>
             </div>
           </motion.div>
-          
         </div>
+
         <motion.button
-                onClick={() => scrollToSection("about")}
-                className="absolute left-1/2 z-10 hidden -translate-x-1/2 flex-col items-center gap-1 text-xs font-semibold text-muted-foreground md:flex"
-                aria-label="Scroll to about section"
-                initial={reduceMotion ? false : { opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ delay: reduceMotion ? 0 : 0.8 }}
-              >
-                Scroll
-        
-                {!reduceMotion && (
-                  <motion.span
-                    animate={{ y: [0, 6, 0] }}
-                    transition={{
-                      duration: 1.6,
-                      repeat: Infinity,
-                    }}
-                  >
-                    <ChevronDown className="size-5" />
-                  </motion.span>
-                )}
-              </motion.button>
+          type="button"
+          onClick={() => scrollToSection("leaderboard")}
+          className="absolute bottom-6 left-1/2 z-10 flex -translate-x-1/2 flex-col items-center gap-1 text-xs font-semibold text-muted-foreground transition-colors hover:text-foreground"
+          aria-label="Scroll to leaderboard section"
+          initial={reduceMotion ? false : { opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: reduceMotion ? 0 : 0.8 }}
+        >
+          <span>Scroll</span>
+          {!reduceMotion && (
+            <motion.span
+              animate={{ y: [0, 6, 0] }}
+              transition={{
+                duration: 1.6,
+                repeat: Infinity,
+              }}
+            >
+              <ChevronDown className="size-5" />
+            </motion.span>
+          )}
+        </motion.button>
       </section>
 
       {/* Main Content */}
-      <section className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
+      <section
+        id="leaderboard"
+        className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8"
+      >
         {loading ? (
           <div className="flex min-h-72 flex-col items-center justify-center gap-4 text-muted-foreground">
             <Loader2 className="size-8 animate-spin text-primary" />
@@ -569,9 +630,12 @@ function AcademyResultsPage() {
             </p>
           </div>
         ) : error ? (
-          <div className="rounded-2xl border border-red-500/20 bg-red-500/5 p-10 text-center">
-            <p className="font-semibold text-red-500">{error}</p>
+          <div className="rounded-2xl border border-red-500/20 bg-red-500/5 p-6 text-center sm:p-10">
+            <p className="text-sm font-semibold text-red-500 sm:text-base">
+              {error}
+            </p>
             <button
+              type="button"
               onClick={() => void loadLeaderboard()}
               className="mt-5 rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground transition hover:bg-primary/90"
             >
@@ -579,7 +643,7 @@ function AcademyResultsPage() {
             </button>
           </div>
         ) : leaderboards.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-border p-12 text-center">
+          <div className="rounded-2xl border border-dashed border-border p-8 text-center sm:p-12">
             <Trophy className="mx-auto size-10 text-muted-foreground" />
             <h2 className="mt-4 font-['Sora'] text-lg font-bold">
               No learning tracks available
@@ -590,9 +654,9 @@ function AcademyResultsPage() {
           </div>
         ) : (
           <>
-            {/* Category Niche Selector */}
-            <div className="mb-10 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-              <div className="flex flex-wrap items-center gap-2">
+            {/* Category Selector — horizontally scrollable on mobile, wrapping on sm+ */}
+            <div className="-mx-4 mb-8 overflow-x-auto px-4 pb-2 sm:mx-0 sm:mb-10 sm:overflow-visible sm:px-0 sm:pb-0">
+              <div className="flex w-max flex-nowrap items-center gap-2 sm:w-auto sm:flex-wrap">
                 {leaderboards.map((course) => {
                   const isActive = course.course_id === selectedCourseId;
                   return (
@@ -600,8 +664,8 @@ function AcademyResultsPage() {
                       key={course.course_id}
                       type="button"
                       onClick={() => setSelectedCourseId(course.course_id)}
-                      className={`relative inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-semibold transition-colors ${isActive
-                        ? "border-primary text-foreground"
+                      className={`relative inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full border px-3.5 py-2 text-xs font-semibold transition-colors sm:px-4 sm:text-sm ${isActive
+                        ? "border-primary bg-primary text-primary-foreground shadow-md shadow-primary/20"
                         : "border-border bg-card text-muted-foreground hover:border-primary/40 hover:text-foreground"
                         }`}
                     >
@@ -618,8 +682,8 @@ function AcademyResultsPage() {
                       )}
                       <span>{course.course_title}</span>
                       <span
-                        className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold tabular-nums ${isActive
-                          ? "bg-primary text-primary-foreground"
+                        className={`rounded - full px - 1.5 py - 0.5 text - [10px] font - bold tabular - nums ${isActive
+                          ? "bg-primary-foreground/15 text-primary-foreground border border-primary-foreground/20"
                           : "bg-muted text-muted-foreground"
                           }`}
                       >
@@ -636,30 +700,30 @@ function AcademyResultsPage() {
               {activeCourse && (
                 <motion.div
                   key={activeCourse.course_id}
-                  initial={{ opacity: 0, y: 12 }}
+                  initial={reduceMotion ? false : { opacity: 0, y: 12 }}
                   animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -8 }}
+                  exit={reduceMotion ? undefined : { opacity: 0, y: -8 }}
                   transition={{ duration: 0.25 }}
                 >
-                  <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
+                  <div className="mb-6 flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-end">
                     <div>
                       <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-primary">
                         <Trophy className="size-3.5" />
                         Academy Rankings
                       </div>
-                      <h2 className="mt-1.5 font-['Sora'] text-2xl font-extrabold sm:text-3xl">
+                      <h2 className="mt-1.5 font-['Sora'] text-xl font-extrabold sm:text-3xl">
                         {activeCourse.course_title}
                       </h2>
                     </div>
 
-                    <span className="rounded-full border border-border bg-card px-3.5 py-1.5 text-xs font-semibold text-muted-foreground">
-                      Showing Top {Math.max(activeCourse.students.length, 10)}{" "}
+                    <span className="rounded-full border border-border bg-card px-3 py-1 text-xs font-semibold text-muted-foreground sm:px-3.5 sm:py-1.5">
+                      Top {Math.min(activeCourse.students.length, 10) || 10}{" "}
                       Students
                     </span>
                   </div>
 
                   {activeCourse.students.length === 0 ? (
-                    <div className="rounded-2xl border border-dashed border-border bg-card/50 px-6 py-16 text-center">
+                    <div className="rounded-2xl border border-dashed border-border bg-card/50 px-5 py-14 text-center sm:px-6 sm:py-16">
                       <Users className="mx-auto size-10 text-muted-foreground/70" />
                       <h3 className="mt-4 font-['Sora'] text-lg font-bold">
                         No students ranked yet
@@ -709,7 +773,7 @@ function AcademyResultsPage() {
         )}
 
         {/* CTA Banner */}
-        <div className="relative mt-16 overflow-hidden rounded-3xl border border-primary/20 bg-linear-to-br from-primary/10 via-card to-primary/5 px-6 py-10 text-center sm:px-10 sm:py-12">
+        <div className="relative mt-12 overflow-hidden rounded-3xl border border-primary/20 bg-linear-to-br from-primary/10 via-card to-primary/5 px-5 py-9 text-center sm:mt-16 sm:px-10 sm:py-12">
           <div className="pointer-events-none absolute -right-16 -top-16 size-48 rounded-full bg-primary/15 blur-3xl" />
           <div className="pointer-events-none absolute -bottom-16 -left-16 size-48 rounded-full bg-primary/10 blur-3xl" />
 
@@ -717,7 +781,7 @@ function AcademyResultsPage() {
             <div className="mx-auto grid size-12 place-items-center rounded-2xl bg-primary/15 text-primary">
               <Trophy className="size-6" />
             </div>
-            <h2 className="mt-4 font-['Sora'] text-2xl font-extrabold sm:text-3xl">
+            <h2 className="mt-4 font-['Sora'] text-xl font-extrabold sm:text-3xl">
               Your name could be here.
             </h2>
             <p className="mx-auto mt-2.5 max-w-lg text-sm leading-relaxed text-muted-foreground">
@@ -726,7 +790,7 @@ function AcademyResultsPage() {
             </p>
             <Link
               to="/academy"
-              className="mt-6 inline-flex items-center gap-2 rounded-xl bg-primary px-6 py-3 text-sm font-bold text-primary-foreground shadow-lg shadow-primary/25 transition hover:-translate-y-0.5 hover:bg-primary/90"
+              className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-6 py-3 text-sm font-bold text-primary-foreground shadow-lg shadow-primary/25 transition hover:-translate-y-0.5 hover:bg-primary/90 sm:w-auto"
             >
               Explore assessments
               <ArrowRight className="size-4" />
@@ -734,7 +798,7 @@ function AcademyResultsPage() {
           </div>
         </div>
 
-        <p className="mt-6 text-center text-xs text-muted-foreground">
+        <p className="mt-6 px-2 text-center text-xs text-muted-foreground">
           Rankings are based on recorded assessment scores and completion times.
           Student names are displayed publicly on this leaderboard.
         </p>
