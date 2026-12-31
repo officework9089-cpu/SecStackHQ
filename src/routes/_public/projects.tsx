@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { motion, AnimatePresence } from "motion/react";
+import { motion, AnimatePresence, useReducedMotion } from "motion/react";
 import { useEffect, useState } from "react";
 import { ExternalLink, Github, Maximize2, Shield, Code, Palette, Globe, Loader2 } from "lucide-react";
 
@@ -9,8 +9,11 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils/calculator";
-import AboutHero from "@/assets/Futuristic Blue Cybersecurity Abstract Background.png";
-
+import { GradientText } from "@/components/motion";
+import herolight from "@/assets/academy_light.png";
+import heroDark from "@/assets/academy_dark.jpeg";
+import { Particles } from "@/components/common/BackgroundFX";
+import { lightFormat } from "date-fns";
 export const Route = createFileRoute("/_public/projects")({
   head: () => ({
     meta: [{ title: "All Projects & Case Studies — SecStackHQ" }],
@@ -59,6 +62,34 @@ function AllProjectsPage() {
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState<(typeof projectFilters)[number]>("All");
   const [selected, setSelected] = useState<PublicProject | null>(null);
+   const [resolvedTheme, setResolvedTheme] =
+    useState<"dark" | "light">("light");
+
+  const reduceMotion = useReducedMotion();
+  useEffect(() => {
+    const updateTheme = () => {
+      setResolvedTheme(
+        document.documentElement.classList.contains("dark")
+          ? "dark"
+          : "light"
+      );
+    };
+
+    updateTheme();
+
+    const observer = new MutationObserver(updateTheme);
+
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["class"],
+    });
+
+    return () => observer.disconnect();
+  }, []);
+
+  const heroBackground =
+    resolvedTheme === "dark" ? heroDark : herolight;
+
 
   useEffect(() => {
     let active = true;
@@ -85,7 +116,7 @@ function AllProjectsPage() {
     };
   }, []);
 
-  const activeMeta = categoryMeta[filter] || categoryMeta["All"];
+  const activeMeta = categoryMeta[filter] ?? categoryMeta["All"]!;
   const ActiveIcon = activeMeta.icon;
 
   const filteredList =
@@ -107,9 +138,28 @@ function AllProjectsPage() {
             activeMeta.accentColor
           )}
         />
+        <AnimatePresence initial={false}>
+            <motion.img
+              key={heroBackground}
+              src={heroBackground}
+              alt=""
+              aria-hidden="true"
+              fetchPriority="high"
+              decoding="async"
+              initial={reduceMotion ? false : { opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{
+                duration: reduceMotion ? 0 : 0.35,
+              }}
+              className="absolute inset-0 h-full w-full object-cover object-center"
+            />
+          </AnimatePresence>
+        
 
         <div className="mx-auto max-w-7xl px-6 lg:px-12 w-full z-10">
           {/* Centered Hero Headline & Subtext */}
+          
           <motion.div
             key={`hero-${filter}`}
             initial={{ opacity: 0, y: 14 }}
@@ -207,7 +257,7 @@ function AllProjectsPage() {
                       aria-label={`View details for ${p.title}`}
                     >
                       <img
-                        src={p.image || AboutHero}
+                        src={p.image || herolight}
                         alt={p.title}
                         width={1280}
                         height={832}
@@ -256,7 +306,7 @@ function AllProjectsPage() {
           {selected && (
             <>
               <img
-                src={selected.image || AboutHero}
+                src={selected.image || herolight}
                 alt={selected.title}
                 width={1280}
                 height={832}

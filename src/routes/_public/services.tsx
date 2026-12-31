@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { AnimatePresence, motion } from "motion/react";
-import { useState } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { useEffect, useState } from "react";
 import {
   ArrowLeft,
   ArrowRight,
@@ -24,8 +24,9 @@ import {
 import { Button } from "@/components/ui/button";
 import { reasons, services, type Service } from "@/data/site";
 import { cn } from "@/lib/utils/calculator";
-import aboutHero from "@/assets/Futuristic Blue Cybersecurity Abstract Background.png";
-
+import herolight from "@/assets/academy_light.png";
+import heroDark from "@/assets/academy_dark.jpeg";
+import { Particles } from "@/components/common/BackgroundFX";
 export const Route = createFileRoute("/_public/services")({
   head: () => ({
     meta: [
@@ -88,6 +89,7 @@ const interactivePlates: PageFlipLeaf[] = [
 function ServiceCard({ service, index }: { service: Service; index: number }) {
   const [open, setOpen] = useState(false);
   const Icon = service.icon;
+ 
 
   return (
     <MotionCard
@@ -170,18 +172,58 @@ function ServiceCard({ service, index }: { service: Service; index: number }) {
 }
 
 function ServicesAndWhyUsPage() {
+    const [resolvedTheme, setResolvedTheme] =
+    useState<"dark" | "light">("light");
+
+  const reduceMotion = useReducedMotion();
+  useEffect(() => {
+    const updateTheme = () => {
+      setResolvedTheme(
+        document.documentElement.classList.contains("dark")
+          ? "dark"
+          : "light"
+      );
+    };
+
+    updateTheme();
+
+    const observer = new MutationObserver(updateTheme);
+
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["class"],
+    });
+
+    return () => observer.disconnect();
+  }, []);
+
+  const heroBackground =
+    resolvedTheme === "dark" ? heroDark : herolight;
+
   return (
     <div className="min-h-screen pb-24 text-foreground overflow-x-hidden">
       {/* 1. Hero Banner */}
       <section className="relative overflow-hidden border-b border-border/60 pt-28 pb-16 sm:pt-40 sm:pb-28">
         {/* Background Image & Gradient Overlay */}
         <div aria-hidden="true" className="absolute inset-0 -z-30 overflow-hidden">
-          <img
-            src={aboutHero}
-            alt="SecStackHQ Infrastructure"
-            className="size-full object-cover object-center dark:opacity-25 opacity-30 scale-105"
-          />
-          <div className="absolute inset-0 bg-linear-to-b from-background/40 via-background/80 to-background" />
+          <AnimatePresence initial={false}>
+            <motion.img
+              key={heroBackground}
+              src={heroBackground}
+              alt=""
+              aria-hidden="true"
+              fetchPriority="high"
+              decoding="async"
+              initial={reduceMotion ? false : { opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{
+                duration: reduceMotion ? 0 : 0.35,
+              }}
+              className="absolute inset-0 h-full w-full object-cover object-center transition-opacity min-h-screen"
+            />
+          </AnimatePresence>
+          {/* <div className="absolute inset-0 bg-linear-to-b from-background/40 via-background/80 to-background" /> */}
         </div>
 
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-12 w-full">

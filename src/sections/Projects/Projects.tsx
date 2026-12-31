@@ -9,7 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { supabase } from "@/lib/supabase";
-import AboutHero from "@/assets/Futuristic Blue Cybersecurity Abstract Background.png";
+import AboutHero from "@/assets/academy_light.png";
 
 interface FeaturedProject {
   id: string;
@@ -34,177 +34,116 @@ function shuffleArray<T>(items: T[]): T[] {
   return copy;
 }
 
-export function Projects() {
-  const [featuredProjects, setFeaturedProjects] = useState<FeaturedProject[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [selected, setSelected] = useState<FeaturedProject | null>(null);
-
-  
-useEffect(() => {
-  let active = true;
-
-  async function loadFeaturedProjects() {
-    const { data, error } = await supabase
-      .from("projects")
-      .select(
-        "id, title, category, summary, details, image, stack, demo, github"
-      )
-      .eq("status", "Published")
-      .limit(3);
-
-    if (!active) return;
-
-    if (error) {
-      console.error("Featured projects error:", error);
-      setFeaturedProjects([]);
-    } else {
-      setFeaturedProjects(
-        (data ?? []) as FeaturedProject[]
-      );
-    }
-
-    setLoading(false);
-  }
-
-  loadFeaturedProjects();
-
-  return () => {
-    active = false;
-  };
-}, []);
-
-
+function ProjectCard({
+  project,
+  onDetails,
+  isDragging,
+}: {
+  project: Project;
+  onDetails: (project: Project) => void;
+  isDragging?: React.MutableRefObject<boolean>;
+}) {
   return (
-    <Section id="projects">
-      <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end mb-10">
-        <SectionHeading
-          eyebrow="Selected work"
-          title={
-            <>
-              Projects that <GradientText>move the needle</GradientText>
-            </>
-          }
-          description="A snapshot of what we've built, secured, and grown for clients across industries."
-        />
-        <Button variant="glass" size="lg" asChild className="mb-4">
-          <Link to="/projects">
-            View all projects <ArrowRight className="size-4 ml-1" />
-          </Link>
-        </Button>
+    <article
+      data-project-card
+      className="
+        group relative flex shrink-0 flex-col justify-between overflow-hidden
+        w-64 sm:w-[320px] md:w-90 lg:w-95 xl:w-97.5
+        rounded-xl sm:rounded-2xl border border-slate-800/80 bg-slate-900/50
+        shadow-sm transition-all duration-300
+        hover:border-cyan-500/40 hover:bg-slate-900/80 hover:shadow-lg hover:shadow-cyan-950/20
+      "
+    >
+      {/* Image */}
+      <div className="relative aspect-16/10 overflow-hidden border-b border-slate-800/80 bg-slate-950">
+        {project.image ? (
+          <img
+            src={project.image}
+            alt={project.title}
+            draggable={false}
+            referrerPolicy="no-referrer"
+            className="
+              pointer-events-none h-full w-full object-cover
+              transition-transform duration-500 ease-out
+              group-hover:scale-105
+            "
+          />
+        ) : (
+          <div className="flex h-full w-full items-center justify-center text-slate-600">
+            <i className="fas fa-image text-2xl sm:text-4xl" />
+          </div>
+        )}
+
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/60 via-slate-950/15 to-transparent transition-opacity duration-300 group-hover:opacity-80" />
+
+        <span
+          className="
+            absolute right-2.5 top-2.5 rounded-full border border-cyan-400/20
+            bg-slate-950/85 px-2.5 py-0.5 text-[9px] sm:text-[10px] font-mono
+            uppercase tracking-wider text-cyan-300 backdrop-blur-md
+            sm:right-3.5 sm:top-3.5 sm:px-3 sm:py-1 sm:tracking-widest
+          "
+        >
+          {project.category}
+        </span>
       </div>
 
-      {loading ? (
-        <div className="flex items-center justify-center gap-2 py-14 text-muted-foreground">
-          <Loader2 className="size-5 animate-spin" />
-          <span>Loading featured projects...</span>
-        </div>
-      ) : featuredProjects.length === 0 ? (
-        <div className="py-12 text-center text-muted-foreground">
-          No published projects available yet.
-        </div>
-      ) : (
-        <motion.div layout className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {featuredProjects.map((p) => (
-            <motion.article
-              key={p.id}
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.4 }}
-              className="border-glow glass shadow-depth group overflow-hidden rounded-3xl"
-            >
-              <button
-                onClick={() => setSelected(p)}
-                className="relative block aspect-[16/10] w-full overflow-hidden text-left"
-                aria-label={`View details for ${p.title}`}
-              >
-                <img
-                  src={p.image || AboutHero}
-                  alt={p.title}
-                  width={1280}
-                  height={832}
-                  loading="lazy"
-                  className="size-full object-cover transition-transform duration-700 group-hover:scale-110"
-                />
-                <div className="from-brand-navy/85 via-brand-navy/30 absolute inset-0 flex items-end bg-gradient-to-t to-transparent p-5 opacity-0 transition-opacity duration-500 group-hover:opacity-100 group-focus-visible:opacity-100">
-                  <span className="bg-tile text-brand-navy flex items-center gap-2 rounded-full px-4 py-2 text-sm font-bold">
-                    <Maximize2 className="size-4" /> View case study
-                  </span>
-                </div>
-              </button>
-              <div className="flex flex-col gap-3 p-6">
-                <span className="text-primary text-xs font-bold tracking-widest uppercase">
-                  {p.category}
-                </span>
-                <h3 className="text-lg font-bold">{p.title}</h3>
-                <p className="text-muted-foreground text-sm">{p.summary}</p>
-                {p.stack?.length > 0 && (
-                  <div className="flex flex-wrap gap-1.5">
-                    {p.stack.slice(0, 3).map((t) => (
-                      <Badge key={t} variant="secondary" className="rounded-full">
-                        {t}
-                      </Badge>
-                    ))}
-                  </div>
-                )}
-              </div>
-            </motion.article>
-          ))}
-        </motion.div>
-      )}
+      {/* Content */}
+      <div className="flex flex-1 flex-col p-3.5 sm:p-5 md:p-6">
+        <div className="space-y-2 sm:space-y-3">
+          <h3 className="line-clamp-1 text-base font-bold leading-snug tracking-tight text-white transition-colors duration-200 group-hover:text-cyan-400 sm:line-clamp-none sm:text-xl">
+            {project.title}
+          </h3>
 
-      <Dialog open={!!selected} onOpenChange={(o) => !o && setSelected(null)}>
-        <DialogContent className="max-h-[90svh] overflow-y-auto rounded-3xl p-0 sm:max-w-2xl">
-          {selected && (
-            <>
-              <img
-                src={selected.image || AboutHero}
-                alt={selected.title}
-                width={1280}
-                height={832}
-                className="aspect-[16/9] w-full object-cover"
-              />
-              <div className="flex flex-col gap-4 p-6 sm:p-8">
-                <span className="text-primary text-xs font-bold tracking-widest uppercase">
-                  {selected.category}
+          <p className="line-clamp-2 sm:line-clamp-3 text-xs sm:text-sm leading-relaxed text-slate-400">
+            {project.description}
+          </p>
+
+          {project.tech.length > 0 && (
+            <div className="flex flex-wrap gap-1 sm:gap-1.5 pt-0.5 sm:pt-1">
+              {project.tech.map((tech, index) => (
+                <span
+                  key={`${project.id}-${tech}-${index}`}
+                  className="
+                    rounded-md border border-slate-700/60 bg-slate-800/70
+                    px-2 py-0.5 text-[10px] sm:text-xs font-medium text-cyan-300/90
+                  "
+                >
+                  {tech}
                 </span>
-                <DialogTitle className="font-display text-2xl font-bold sm:text-3xl">
-                  {selected.title}
-                </DialogTitle>
-                <DialogDescription className="text-muted-foreground text-base whitespace-pre-line">
-                  {selected.details}
-                </DialogDescription>
-                {selected.stack?.length > 0 && (
-                  <div className="flex flex-wrap gap-2">
-                    {selected.stack.map((t) => (
-                      <Badge key={t} variant="secondary" className="rounded-full px-3 py-1">
-                        {t}
-                      </Badge>
-                    ))}
-                  </div>
-                )}
-                {(selected.demo || selected.github) && (
-                  <div className="flex flex-col gap-3 pt-2 sm:flex-row">
-                    {selected.demo && (
-                      <Button variant="hero" size="xl" asChild>
-                        <a href={selected.demo} target="_blank" rel="noreferrer">
-                          <ExternalLink /> Live demo
-                        </a>
-                      </Button>
-                    )}
-                    {selected.github && (
-                      <Button variant="glass" size="xl" asChild>
-                        <a href={selected.github} target="_blank" rel="noreferrer">
-                          <Github /> GitHub
-                        </a>
-                      </Button>
-                    )}
-                  </div>
-                )}
-              </div>
-            </>
+              ))}
+            </div>
           )}
-        </DialogContent>
-      </Dialog>
-    </Section>
+        </div>
+      </div>
+
+      {/* Actions */}
+      <div className="mt-auto flex items-center justify-end border-t border-slate-800/70 px-3.5 py-2.5 sm:px-5 sm:py-3.5 md:px-6 md:py-4">
+        {project.demo && (
+          <a
+            href={project.demo}
+            target="_blank"
+            rel="noreferrer"
+            onClick={(e) => {
+              if (isDragging?.current) e.preventDefault();
+            }}
+            className="
+              inline-flex items-center gap-1.5 rounded-lg
+              border border-cyan-500/20 bg-cyan-500/10
+              px-2.5 py-1.5 sm:px-3.5 sm:py-2
+              text-xs sm:text-sm font-semibold text-cyan-300
+              transition-all duration-200
+              hover:border-cyan-400/40 hover:bg-cyan-500/20 hover:text-white
+              active:scale-[0.98]
+            "
+            title="View Live Demo"
+            aria-label={`View ${project.title} live demo`}
+          >
+            <span>View Demo</span>
+            <i className="fas fa-external-link-alt text-[10px] sm:text-xs transition-transform duration-200 group-hover/btn:translate-x-0.5" />
+          </a>
+        )}
+      </div>
+    </article>
   );
 }

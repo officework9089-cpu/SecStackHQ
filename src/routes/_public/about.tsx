@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { motion } from "motion/react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ArrowLeft, Award, ArrowRight, CheckCircle2, Code2, ShieldCheck, Search, Cpu, Rocket } from "lucide-react";
 
 import { SectionHeading } from "@/components/common/SectionHeading";
@@ -7,7 +7,11 @@ import { GradientText, MotionCard, StaggerContainer } from "@/components/motion"
 import { stats } from "@/data/site";
 import { Counter } from "@/components/common/Counter";
 import { Button } from "@/components/ui/button";
-import AboutHero from "@/assets/Futuristic Blue Cybersecurity Abstract Background.png";
+import herolight from "@/assets/academy_light.png";
+import heroDark from "@/assets/academy_dark.jpeg";
+import { Particles } from "@/components/common/BackgroundFX";
+import { useEffect, useState } from "react";
+
 export const Route = createFileRoute("/_public/about")({
   head: () => ({
     meta: [{ title: "About Us & Our Process — SecStackHQ" }],
@@ -43,16 +47,56 @@ const processSteps = [
 ];
 
 function AboutUsPage() {
+   const [resolvedTheme, setResolvedTheme] =
+      useState<"dark" | "light">("light");
+  
+    const reduceMotion = useReducedMotion();
+    useEffect(() => {
+      const updateTheme = () => {
+        setResolvedTheme(
+          document.documentElement.classList.contains("dark")
+            ? "dark"
+            : "light"
+        );
+      };
+  
+      updateTheme();
+  
+      const observer = new MutationObserver(updateTheme);
+  
+      observer.observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ["class"],
+      });
+  
+      return () => observer.disconnect();
+    }, []);
+  
+    const heroBackground =
+      resolvedTheme === "dark" ? heroDark : herolight;
+  
   return (
     <div className="min-h-screen  text-foreground pb-16">
       {/* 1. Modern Hero Section */}
       <section className="relative overflow-hidden border-b border-border/60 pt-32 pb-10 sm:pt-40 sm:pb-20">
         <div className="absolute inset-0 -z-30">
-          <img
-            src={AboutHero}
-            alt="SecStackHQ Infrastructure"
-            className="size-full object-cover object-center  dark:opacity-20"
-          />
+       <AnimatePresence initial={false}>
+            <motion.img
+              key={heroBackground}
+              src={heroBackground}
+              alt=""
+              aria-hidden="true"
+              fetchPriority="high"
+              decoding="async"
+              initial={reduceMotion ? false : { opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{
+                duration: reduceMotion ? 0 : 0.35,
+              }}
+              className="absolute inset-0 h-full w-full object-cover object-center"
+            />
+          </AnimatePresence>
         </div>
         {/* <div className="absolute inset-0 -z-20 bg-gradient-to-b from-background/90 via-background/70 to-background" /> */}
 
